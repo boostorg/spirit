@@ -68,7 +68,11 @@ namespace boost { namespace spirit { namespace x3
     template<typename Prefix, typename Postfix>
     struct confix_gen
     {
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template<X3Parser Subject>
+#else
         template<typename Subject>
+#endif
         constexpr confix_directive<
             Prefix, typename extension::as_parser<Subject>::value_type, Postfix>
         operator[](Subject const& subject) const
@@ -81,7 +85,11 @@ namespace boost { namespace spirit { namespace x3
     };
 
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+    template<X3Parser Prefix, X3Parser Postfix>
+#else
     template<typename Prefix, typename Postfix>
+#endif
     constexpr confix_gen<typename extension::as_parser<Prefix>::value_type,
                typename extension::as_parser<Postfix>::value_type>
     confix(Prefix const& prefix, Postfix const& postfix)
