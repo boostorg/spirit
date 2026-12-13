@@ -99,7 +99,11 @@ namespace boost { namespace spirit { namespace x3
         Action f;
     };
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+    template <X3Parser P, SemanticAction Action>
+#else
     template <typename P, typename Action>
+#endif
     constexpr action<typename extension::as_parser<P>::value_type, Action>
     operator/(P const& p, Action f)
     {

@@ -25,6 +25,16 @@
 #include <typeinfo>
 #endif
 
+#if defined(__cpp_concepts) && (__cpp_concepts >= 201907L) && defined(__has_include)
+#if __has_include(<concepts>)
+#include <concepts>
+#include <type_traits>
+#if defined(__cpp_lib_concepts) && (__cpp_lib_concepts >= 202002L) && !defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+#define BOOST_SPIRIT_X3_HAS_CONCEPTS 1
+#endif
+#endif
+#endif
+
 namespace boost { namespace spirit { namespace x3
 {
     template <typename Subject, typename Action>
@@ -35,6 +45,48 @@ namespace boost { namespace spirit { namespace x3
 
     struct parser_base {};
     struct parser_id;
+
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+    namespace detail
+    {
+        template <typename T>
+        concept NonGenericCallable =
+            requires { &std::remove_cvref_t<T>::operator(); } ||
+            std::is_function_v<std::remove_pointer_t<std::remove_cvref_t<T>>>;
+
+        template <typename T>
+        struct member_arity : std::integral_constant<std::size_t, 0> {};
+
+        template <typename R, typename C, typename... Args>
+        struct member_arity<R (C::*)(Args...)>
+            : std::integral_constant<std::size_t, sizeof...(Args)> {};
+
+        template <typename R, typename C, typename... Args>
+        struct member_arity<R (C::*)(Args...) const>
+            : std::integral_constant<std::size_t, sizeof...(Args)> {};
+
+        template <typename R, typename... Args>
+        struct member_arity<R (*)(Args...)>
+            : std::integral_constant<std::size_t, sizeof...(Args)> {};
+    }
+
+    template <typename Action>
+    concept SemanticAction =
+        (detail::NonGenericCallable<Action> &&
+         (std::invocable<Action&> ||
+          std::invocable<Action&, context<unused_type, unused_type> const&>)) ||
+        (!detail::NonGenericCallable<Action> &&
+         std::is_class_v<std::remove_cvref_t<Action>>);
+
+    template <typename Handler>
+    concept ErrorHandler =
+        (detail::NonGenericCallable<Handler> &&
+         requires {
+             requires detail::member_arity<decltype(&std::remove_cvref_t<Handler>::operator())>::value == 4;
+         }) ||
+        (!detail::NonGenericCallable<Handler> &&
+         std::is_class_v<std::remove_cvref_t<Handler>>);
+#endif
 
     template <typename Derived>
     struct parser : parser_base
@@ -49,6 +101,19 @@ namespace boost { namespace spirit { namespace x3
             return *static_cast<Derived const*>(this);
         }
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template <SemanticAction Action>
+        constexpr action<Derived, Action> operator[](Action f) const
+        {
+            return { this->derived(), f };
+        }
+
+        template <ErrorHandler Handler>
+        constexpr guard<Derived, Handler> on_error(Handler f) const
+        {
+            return { this->derived(), f };
+        }
+#else
         template <typename Action>
         constexpr action<Derived, Action> operator[](Action f) const
         {
@@ -60,6 +125,7 @@ namespace boost { namespace spirit { namespace x3
         {
             return { this->derived(), f };
         }
+#endif
     };
 
     struct unary_category;
@@ -183,6 +249,22 @@ namespace boost { namespace spirit { namespace x3
     {
         return p.derived();
     }
+
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+    template <typename Iterator>
+    concept X3Iterator =
+        std::input_iterator<Iterator> &&
+        std::copyable<Iterator>;
+
+    template <typename T>
+    concept X3Parser = requires {
+        typename extension::as_parser<std::remove_cvref_t<T>>::type;
+    };
+
+    template <typename T>
+    concept X3Skipper = X3Parser<T> &&
+        !std::same_as<std::remove_cvref_t<T>, unused_type>;
+#endif
 
     ///////////////////////////////////////////////////////////////////////////
     // The main what function
