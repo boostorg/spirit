@@ -70,7 +70,11 @@ namespace boost { namespace spirit { namespace x3
         }
     };
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+    template <X3Parser Subject>
+#else
     template <typename Subject>
+#endif
     constexpr optional<typename extension::as_parser<Subject>::value_type>
     operator-(Subject const& subject)
     {

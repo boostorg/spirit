@@ -61,7 +61,11 @@ namespace boost { namespace spirit { namespace x3
         }
     };
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+    template <X3Parser Left, X3Parser Right>
+#else
     template <typename Left, typename Right>
+#endif
     constexpr sequence<
         typename extension::as_parser<Left>::value_type
       , typename extension::as_parser<Right>::value_type>
@@ -70,7 +74,11 @@ namespace boost { namespace spirit { namespace x3
         return { as_parser(left), as_parser(right) };
     }
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+    template <X3Parser Left, X3Parser Right>
+#else
     template <typename Left, typename Right>
+#endif
     constexpr auto operator>(Left const& left, Right const& right)
       -> decltype(left >> expect[right])
     {
