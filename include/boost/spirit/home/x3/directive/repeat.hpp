@@ -99,7 +99,11 @@ namespace boost { namespace spirit { namespace x3
 
     struct repeat_gen
     {
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template<X3Parser Subject>
+#else
         template<typename Subject>
+#endif
         constexpr auto operator[](Subject const& subject) const
         {
             return *as_parser(subject);
@@ -112,7 +116,11 @@ namespace boost { namespace spirit { namespace x3
               : repeat_limit(repeat_limit_)
             {}
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+            template<X3Parser Subject>
+#else
             template<typename Subject>
+#endif
             constexpr repeat_directive< typename extension::as_parser<Subject>::value_type, T>
             operator[](Subject const& subject) const
             {
@@ -122,21 +130,33 @@ namespace boost { namespace spirit { namespace x3
             T repeat_limit;
         };
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template <std::integral T>
+#else
         template <typename T>
+#endif
         constexpr repeat_gen_lvl1<detail::exact_count<T>>
         operator()(T const exact) const
         {
             return { detail::exact_count<T>{exact} };
         }
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template <std::integral T>
+#else
         template <typename T>
+#endif
         constexpr repeat_gen_lvl1<detail::finite_count<T>>
         operator()(T const min_val, T const max_val) const
         {
             return { detail::finite_count<T>{min_val,max_val} };
         }
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template <std::integral T>
+#else
         template <typename T>
+#endif
         constexpr repeat_gen_lvl1<detail::infinite_count<T>>
         operator()(T const min_val, inf_type const &) const
         {

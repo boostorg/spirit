@@ -351,6 +351,22 @@ namespace boost { namespace spirit { namespace x3 { namespace detail
                 context_debug<Iterator, transform_attr>
                 dbg(rule_name, first, last, attr_, ok_parse);
 #endif
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+                if constexpr (CompatibleAttribute<RHS, transform_attr, Context>)
+                {
+                    ok_parse = parse_rhs(rhs, first, last, context, attr_, attr_
+                       , mpl::bool_
+                         < (  RHS::has_action
+                           && !ExplicitAttrPropagation::value
+                           )
+                         >()
+                      );
+                }
+                else
+                {
+                    ok_parse = false;
+                }
+#else
                 ok_parse = parse_rhs(rhs, first, last, context, attr_, attr_
                    , mpl::bool_
                      < (  RHS::has_action
@@ -358,6 +374,7 @@ namespace boost { namespace spirit { namespace x3 { namespace detail
                        )
                      >()
                   );
+#endif
             }
             if (ok_parse)
             {

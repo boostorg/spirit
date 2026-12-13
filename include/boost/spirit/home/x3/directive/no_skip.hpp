@@ -64,7 +64,11 @@ namespace boost { namespace spirit { namespace x3
 
     struct no_skip_gen
     {
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template <X3Parser Subject>
+#else
         template <typename Subject>
+#endif
         constexpr no_skip_directive<typename extension::as_parser<Subject>::value_type>
         operator[](Subject const& subject) const
         {
