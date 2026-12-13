@@ -10,6 +10,14 @@
 #include <boost/range/iterator_range_core.hpp>
 #include <boost/type_traits/is_base_of.hpp>
 #include <boost/core/enable_if.hpp>
+#include <boost/fusion/include/is_sequence.hpp>
+#include <iosfwd>
+#if defined(__cpp_concepts) && (__cpp_concepts >= 201907L) && defined(__has_include)
+#if __has_include(<concepts>)
+#include <concepts>
+#include <type_traits>
+#endif
+#endif
 
 namespace boost { namespace spirit { namespace x3
 {
@@ -21,6 +29,21 @@ namespace boost { namespace spirit { namespace x3
         int id_first = -1;
         int id_last = -1;
     };
+
+#if defined(__cpp_lib_concepts) && (__cpp_lib_concepts >= 202002L)
+    template <typename Char, typename Traits, typename T>
+        requires std::derived_from<T, position_tagged> &&
+                 (!std::same_as<std::remove_cvref_t<T>, position_tagged>) &&
+                 (!fusion::traits::is_sequence<std::remove_cvref_t<T>>::value)
+    std::basic_ostream<Char, Traits>&
+    operator<<(std::basic_ostream<Char, Traits>& os, T const&)
+    {
+        static_assert(
+            fusion::traits::is_sequence<std::remove_cvref_t<T>>::value,
+            "Types inheriting from x3::position_tagged require BOOST_FUSION_ADAPT_STRUCT or a custom operator<<.");
+        return os;
+    }
+#endif
 
     template <typename Container>
     class position_cache

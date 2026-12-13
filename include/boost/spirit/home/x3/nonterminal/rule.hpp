@@ -102,6 +102,39 @@ namespace boost { namespace spirit { namespace x3
             BOOST_ASSERT_MSG(r.name, "uninitialized rule"); // static initialization order fiasco
         }
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template <X3Parser RHS>
+        constexpr rule_definition<
+            ID, typename extension::as_parser<RHS>::value_type, Attribute, force_attribute_>
+        operator=(RHS const& rhs) const&
+        {
+            return { as_parser(rhs), name };
+        }
+
+        template <X3Parser RHS>
+        constexpr rule_definition<
+            ID, typename extension::as_parser<RHS>::value_type, Attribute, true>
+        operator%=(RHS const& rhs) const&
+        {
+            return { as_parser(rhs), name };
+        }
+
+        template <X3Parser RHS>
+        constexpr rule_definition<
+            ID, typename extension::as_parser<RHS>::value_type, Attribute, force_attribute_, true>
+        operator=(RHS const& rhs) const&&
+        {
+            return { as_parser(rhs), name };
+        }
+
+        template <X3Parser RHS>
+        constexpr rule_definition<
+            ID, typename extension::as_parser<RHS>::value_type, Attribute, true, true>
+        operator%=(RHS const& rhs) const&&
+        {
+            return { as_parser(rhs), name };
+        }
+#else
         template <typename RHS>
         constexpr rule_definition<
             ID, typename extension::as_parser<RHS>::value_type, Attribute, force_attribute_>
@@ -137,6 +170,7 @@ namespace boost { namespace spirit { namespace x3
         {
             return { as_parser(rhs), name };
         }
+#endif
 
 
         template <typename Iterator, typename Context, typename Attribute_>
@@ -216,6 +250,26 @@ namespace boost { namespace spirit { namespace x3
       , Context const& context, BOOST_PP_CAT(rule_name, _synonym)::attribute_type& attr) \
     {                                                                           \
         using rule_t = BOOST_JOIN(rule_name, _synonym);                         \
+        return ::boost::spirit::x3::detail                                      \
+            ::rule_parser<typename rule_t::attribute_type, rule_t::id, true>    \
+            ::call_rule_definition(                                             \
+                BOOST_JOIN(rule_name, _def), rule_name.name                     \
+              , first, last, context, attr                                      \
+              , ::boost::mpl::bool_<rule_t::force_attribute>());                \
+    }                                                                           \
+    /***/
+#elif defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+#define BOOST_SPIRIT_DEFINE_(r, data, rule_name)                                \
+    static_assert(::boost::spirit::x3::CompatibleAttribute<                     \
+        decltype(BOOST_JOIN(rule_name, _def)),                                  \
+        typename std::remove_cvref_t<decltype(rule_name)>::attribute_type>);    \
+    template <typename Iterator, typename Context>                              \
+    inline bool parse_rule(                                                     \
+        ::boost::spirit::x3::detail::rule_id<decltype(rule_name)::id>           \
+      , Iterator& first, Iterator const& last                                   \
+      , Context const& context, decltype(rule_name)::attribute_type& attr)      \
+    {                                                                           \
+        using rule_t = decltype(rule_name);                                     \
         return ::boost::spirit::x3::detail                                      \
             ::rule_parser<typename rule_t::attribute_type, rule_t::id, true>    \
             ::call_rule_definition(                                             \

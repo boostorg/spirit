@@ -355,12 +355,40 @@ namespace boost { namespace spirit { namespace x3 { namespace detail
           , should_split());
     }
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+    template <typename SequenceAttr, typename ContainerAttr>
+    concept SequenceFlattenableIntoContainer =
+        !fusion::traits::is_sequence<SequenceAttr>::value ||
+        traits::is_size_one_sequence<SequenceAttr>::value ||
+        std::same_as<
+            typename traits::attribute_category<ContainerAttr>::type,
+            traits::associative_attribute> ||
+        std::same_as<
+            std::remove_cvref_t<typename fusion::result_of::front<SequenceAttr>::type>,
+            raw_attribute_type> ||
+        fusion::traits::is_sequence<
+            std::remove_cvref_t<typename fusion::result_of::front<SequenceAttr>::type>>::value ||
+        traits::is_substitute<
+            std::remove_cvref_t<typename fusion::result_of::front<SequenceAttr>::type>,
+            typename traits::container_value<ContainerAttr>::type>::type::value ||
+        traits::MovableAttribute<
+            std::remove_cvref_t<typename fusion::result_of::front<SequenceAttr>::type>,
+            typename traits::container_value<ContainerAttr>::type> ||
+        traits::MovableAttribute<
+            std::remove_cvref_t<typename fusion::result_of::front<SequenceAttr>::type>,
+            ContainerAttr>;
+#endif
+
     template <typename Left, typename Right, typename Context, typename RContext>
     struct parse_into_container_impl<sequence<Left, Right>, Context, RContext>
     {
         typedef sequence<Left, Right> parser_type;
 
         template <typename Iterator, typename Attribute>
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+            requires SequenceFlattenableIntoContainer<
+                typename traits::attribute_of<parser_type, Context>::type, Attribute>
+#endif
         static bool call(
             parser_type const& parser
           , Iterator& first, Iterator const& last
