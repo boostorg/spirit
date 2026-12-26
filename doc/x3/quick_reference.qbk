@@ -85,43 +85,66 @@ pages and pages of reference documentation.
 [table
     [[Expression]                 [Attribute]           [Description]]
     [[[x3_real_number `float_`]]  [`float`]             [Parse a floating point number into a `float`]]
-    [[[x3_real_number `float_(num)`]]  [`float`]        [Parse a floating point number into a `float`,
-                                                            a number is matched only if it's `num`]]
     [[[x3_real_number `double_`]] [`double`]            [Parse a floating point number into a `double`]]
-    [[[x3_real_number `double_(num)`]] [`double`]            [Parse a floating point number into a `double`,
-                                                            a number is matched only if it's `num`]]
     [[[x3_real_number `long_double`]] [`long double`]   [Parse a floating point number into a `long double`]]
-    [[[x3_real_number `long_double(num)`]] [`long double`]   [Parse a floating point number into a `long double`,
-                                                            a number is matched only if it's `num`]]
 
     [[[x3_unsigned_int `bin`]]     [`unsigned`]                [Parse a binary integer into an `unsigned`]]
     [[[x3_unsigned_int `oct`]]     [`unsigned`]                [Parse an octal integer into an `unsigned`]]
     [[[x3_unsigned_int `hex`]]     [`unsigned`]                [Parse a hexadecimal integer into an `unsigned`]]
     [[[x3_unsigned_int `ushort_`]] [`unsigned short`]          [Parse an unsigned short integer]]
-    [[[x3_unsigned_int `ushort_(num)`]] [`unsigned short`]     [Parse an unsigned short integer,
-                                                            a number is matched only if it's `num`]]
     [[[x3_unsigned_int `ulong_`]]  [`unsigned long`]           [Parse an unsigned long integer]]
-    [[[x3_unsigned_int `ulong_(num)`]]  [`unsigned long`]      [Parse an unsigned long integer,
-                                                            a number is matched only if it's `num`]]
     [[[x3_unsigned_int `uint_`]]   [`unsigned int`]            [Parse an unsigned int]]
-    [[[x3_unsigned_int `uint_(num)`]]   [`unsigned int`]       [Parse an unsigned int,
-                                                            a number is matched only if it's `num`]]
     [[[x3_unsigned_int `ulong_long`]] [`unsigned long long`]   [Parse an unsigned long long]]
-    [[[x3_unsigned_int `ulong_long(num)`]] [`unsigned long long`]   [Parse an unsigned long long,
-                                                            a number is matched only if it's `num`]]
     [[[x3_signed_int `short_`]]    [`short`]                   [Parse a short integer]]
-    [[[x3_signed_int `short_(num)`]]    [`short`]              [Parse a short integer,
-                                                            a number is matched only if it's `num`]]
     [[[x3_signed_int `long_`]]     [`long`]                    [Parse a long integer]]
-    [[[x3_signed_int `long_(num)`]]     [`long`]               [Parse a long integer,
-                                                            a number is matched only if it's `num`]]
     [[[x3_signed_int `int_`]]      [`int`]                     [Parse an int]]
-    [[[x3_signed_int `int_(num)`]]      [`int`]                [Parse an int,
-                                                            a number is matched only if it's `num`]]
     [[[x3_signed_int `long_long`]] [`long long`]               [Parse a long long]]
-    [[[x3_signed_int `long_long(num)`]] [`long long`]          [Parse a long long,
-                                                            a number is matched only if it's `num`]]
+    [[[x3_boolean `bool_`]]        [`bool`]                    [Parse `true` or `false`]]
 ]
+
+[heading Numeric parser templates]
+
+The predefined parsers are objects in `boost::spirit::x3`. For example,
+`hex` is a `uint_parser<unsigned, 16>`. To choose a different attribute
+type `T`, digit count or parsing policy, declare your own parser.
+
+[table
+    [[Parser type] [Parameters]]
+    [[`uint_parser<T, Radix, MinDigits, MaxDigits>`]
+        [Unsigned integer in any radix from 2 through 36.]]
+    [[`int_parser<T, Radix, MinDigits, MaxDigits>`]
+        [Integer with an optional sign in radix 2, 8, 10 or 16.]]
+    [[`real_parser<T, RealPolicies>`]
+        [Floating-point number. The default policy is `real_policies<T>`.]]
+    [[`bool_parser<T, Encoding, BoolPolicies>`]
+        [Boolean value. Specify the character encoding. The default policy
+         is `bool_policies<T>`.]]
+]
+
+Both integer parsers default to base 10, with `MinDigits` set to 1 and
+`MaxDigits` set to -1 (no upper limit on the digit count). An optional
+sign on a signed integer does not count as a digit.
+
+    #include <boost/spirit/home/x3.hpp>
+    namespace x3 = boost::spirit::x3;
+
+    x3::uint_parser<unsigned, 16, 2, 2> hex_byte;
+    x3::int_parser<int, 10, 2, 2> signed_pair;
+    x3::real_parser<double, x3::strict_real_policies<double>> real;
+    x3::bool_parser<bool, boost::spirit::char_encoding::ascii> flag;
+
+On input `2A7`, `hex_byte` consumes `2A`, produces 42 and leaves `7` for
+the next parser. `signed_pair` accepts `-07`. The strict real parser
+accepts `1.0` and `1e2` but rejects `1`. The Boolean parser recognizes
+`true` and `false`.
+
+[heading Matching a specific value]
+
+To accept only the integer 42, use a semantic action to check the parsed
+value. This also accepts spellings such as `+042`.
+
+    auto is_42 = [](auto& ctx) { x3::_pass(ctx) = x3::_attr(ctx) == 42; };
+    auto answer = x3::int_[is_42];
 
 [endsect]
 [section:string String Parsers]
