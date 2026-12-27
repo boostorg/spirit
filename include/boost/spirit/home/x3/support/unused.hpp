@@ -8,6 +8,7 @@
 #if !defined(BOOST_SPIRIT_X3_UNUSED_APRIL_16_2006_0616PM)
 #define BOOST_SPIRIT_X3_UNUSED_APRIL_16_2006_0616PM
 
+#include <boost/config.hpp>
 #include <iosfwd>
 
 ///////////////////////////////////////////////////////////////////////////////
