@@ -1,19 +1,8 @@
-# This repository is no longer actively maintained. [Spirit.X4](https://github.com/boostorg/spirit_x4) is the successor and is currently under development.
+**Spirit X3 is maintained.** Maintenance is the topmost priority. We are open to
+careful improvements, as long as they do not break user code. Qi, Karma, Lex and
+Classic receive fixes only.
 
-All pre-X4 components are feature-frozen. We accept only patches that add no features and preserve existing semantics.
-
-Such patches will be handled by the current maintainers. We are not accepting volunteers as *full* maintainers of legacy versions to avoid community fragmentation. Thank you for your understanding.
-
-For background information, see:
-
-- <https://lists.boost.org/archives/list/boost@lists.boost.org/thread/K3EQLEQJHEUBROB6ODUKTZHFP2FDUS2E/?sort=date>
-- <https://github.com/boostorg/spirit/issues/795>
-- <https://github.com/boostorg/spirit/pull/807>
-
-
-
-
-
+Come and join the discussion: [The future of Spirit X3](https://github.com/boostorg/spirit/discussions/856)
 
 Spirit
 ======
