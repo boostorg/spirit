@@ -24,7 +24,6 @@ pages and pages of reference documentation.
     [[`attrib`]         [An attribute value]]
     [[`Attrib`]         [An attribute type]]
     [[`b`]              [A boolean expression]]
-    [[`fp`]             [A (lazy parser) function with signature `P(Unused, Context)`]]
     [[`fa`]             [A (semantic action) function with signature `void(Context&)`.]]
     [[`first`]          [An iterator pointing to the start of input]]
     [[`last`]           [An iterator pointing to the end of input]]
@@ -183,13 +182,12 @@ value. This also accepts spellings such as `+042`.
     [[__x3_eoi__]           [`Unused`]                  [Matches the end of input (first == last)]]
     [[__x3_eps__]           [`Unused`]                  [Match an empty string]]
     [[__x3_eps__`(b)`]      [`Unused`]                  [If `b` is true, match an empty string]]
-    [[__x3_lazy__`(fp)`]    [Attribute of `P` where `P`
-                            is the return type of `fp`] [Invoke `fp` at parse time, returning a parser
-                                                        `p` which is then called to parse.]]
-    [[`fp`]                 [see `lazy(fp)` above]      [Equivalent to `lazy(fp)`]]
     [[__x3_attr__]          [`Attrib`]                  [Doesn't consume/parse any input, but exposes the
                                                          argument `attrib` as its attribute.]]
 ]
+
+[note Unlike Spirit.Qi, X3 does not provide the `lazy` parser or an
+implicit conversion of a function into a lazy parser.]
 
 [endsect]
 [section:binary Binary Parsers]
