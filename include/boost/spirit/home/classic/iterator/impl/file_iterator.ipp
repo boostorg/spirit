@@ -186,7 +186,7 @@ public:
         HANDLE hFile = ::CreateFileA(
             fileName.c_str(),
             GENERIC_READ,
-            FILE_SHARE_READ,
+            FILE_SHARE_READ | FILE_SHARE_WRITE,
             NULL,
             OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN,

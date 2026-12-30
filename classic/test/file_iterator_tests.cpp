@@ -141,6 +141,22 @@ BOOST_CLASS_REQUIRE(iter, boost, RandomAccessIteratorConcept);
     typedef file_iterator<character_t,
         fileiter_impl::mmap_file_iterator<character_t> > iterwin;
     BOOST_CLASS_REQUIRE(iterwin, boost, RandomAccessIteratorConcept);
+
+static void TestWriterSharing(DWORD share_mode, bool expect_readable)
+{
+    HANDLE writer = ::CreateFileA(TMP_FILE, GENERIC_WRITE, share_mode, NULL,
+        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    BOOST_TEST(writer != INVALID_HANDLE_VALUE);
+    if (writer == INVALID_HANDLE_VALUE)
+        return;
+
+    iterwin reader(TMP_FILE);
+    BOOST_TEST(!!reader == expect_readable);
+    if (reader)
+        BOOST_TEST(reader[123] == 123);
+
+    ::CloseHandle(writer);
+}
 #endif
 #ifdef BOOST_SPIRIT_FILEITERATOR_POSIX
     typedef file_iterator<character_t,
@@ -162,6 +178,8 @@ int main(void)
 #ifdef BOOST_SPIRIT_FILEITERATOR_WINDOWS
     cerr << "Testing Windows iterator" << endl;
     RunTest<iterwin>();
+    TestWriterSharing(FILE_SHARE_READ, true);
+    TestWriterSharing(0, false);
 #endif
 
 #ifdef BOOST_SPIRIT_FILEITERATOR_POSIX
