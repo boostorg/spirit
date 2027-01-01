@@ -196,7 +196,7 @@ BOOST_SPIRIT_CLASSIC_NAMESPACE_BEGIN
                 {
                     typedef std::numeric_limits<T> num_limits;
                     static T const min =
-                        (!num_limits::is_integer && num_limits::is_signed && num_limits::has_denorm) ?
+                        (!num_limits::is_integer && num_limits::is_signed) ?
                         -(num_limits::max)() : (num_limits::min)();
                     static T const min_div_radix = min/Radix;
 
