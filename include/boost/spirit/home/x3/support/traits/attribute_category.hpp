@@ -17,6 +17,7 @@
 #include <boost/spirit/home/x3/support/traits/is_range.hpp>
 #include <boost/spirit/home/x3/support/traits/container_traits.hpp>
 #include <boost/spirit/home/x3/support/traits/optional_traits.hpp>
+#include <boost/spirit/home/x3/support/traits/pfr_traits.hpp>
 
 namespace boost { namespace spirit { namespace x3
 {
