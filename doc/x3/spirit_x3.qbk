@@ -132,7 +132,6 @@
 [def __x3_eol__                     [/ link spirit_x3.reference.auxiliary.eol] `eol`]
 [def __x3_eoi__                     [/ link spirit_x3.reference.auxiliary.eoi] `eoi`]
 [def __x3_eps__                     [/ link spirit_x3.reference.auxiliary.eps] `eps`]
-[def __x3_lazy__                    [/ link spirit_x3.reference.auxiliary.lazy] `lazy`]
 
 [/ directives]
 [def __x3_lexeme__                  [/ link spirit_x3.reference.directive.lexeme] `lexeme`]
