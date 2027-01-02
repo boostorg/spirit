@@ -64,7 +64,11 @@ namespace boost { namespace spirit { namespace x3
         }
     };
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+    template <X3Parser Left, X3Parser Right>
+#else
     template <typename Left, typename Right>
+#endif
     constexpr difference<
         typename extension::as_parser<Left>::value_type
       , typename extension::as_parser<Right>::value_type>

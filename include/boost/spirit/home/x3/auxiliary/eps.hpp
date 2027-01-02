@@ -54,6 +54,16 @@ namespace boost { namespace spirit { namespace x3
         F f;
     };
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+    template <typename F>
+    concept SemanticPredicate =
+        (detail::NonGenericCallable<F> &&
+         std::predicate<F&, unused_type const&>) ||
+        (!detail::NonGenericCallable<F> &&
+         std::is_class_v<std::remove_cvref_t<F>> &&
+         !std::convertible_to<F, bool>);
+#endif
+
     struct eps_parser : parser<eps_parser>
     {
         typedef unused_type attribute_type;
@@ -73,7 +83,11 @@ namespace boost { namespace spirit { namespace x3
             return { predicate };
         }
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template <SemanticPredicate F>
+#else
         template <typename F>
+#endif
         constexpr lazy_semantic_predicate<F> operator()(F f) const
         {
             return { f };

@@ -136,7 +136,11 @@ namespace boost { namespace spirit { namespace x3
             constexpr skip_gen(Skipper const& skipper)
               : skipper_(skipper) {}
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+            template <X3Parser Subject>
+#else
             template <typename Subject>
+#endif
             constexpr skip_directive<typename extension::as_parser<Subject>::value_type, Skipper>
             operator[](Subject const& subject) const
             {
@@ -146,13 +150,21 @@ namespace boost { namespace spirit { namespace x3
             Skipper skipper_;
         };
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template <X3Skipper Skipper>
+#else
         template <typename Skipper>
+#endif
         constexpr skip_gen<Skipper> const operator()(Skipper const& skipper) const
         {
             return { skipper };
         }
 
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template <X3Parser Subject>
+#else
         template <typename Subject>
+#endif
         constexpr reskip_directive<typename extension::as_parser<Subject>::value_type>
         operator[](Subject const& subject) const
         {

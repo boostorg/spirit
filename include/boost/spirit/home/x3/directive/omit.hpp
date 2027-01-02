@@ -37,7 +37,11 @@ namespace boost { namespace spirit { namespace x3
 
     struct omit_gen
     {
+#if defined(BOOST_SPIRIT_X3_HAS_CONCEPTS)
+        template <X3Parser Subject>
+#else
         template <typename Subject>
+#endif
         constexpr omit_directive<typename extension::as_parser<Subject>::value_type>
         operator[](Subject const& subject) const
         {
